@@ -31,6 +31,7 @@ import eureto.opendoor.location.LocationMonitoringService
 import eureto.opendoor.location.ZoneStateManager
 import eureto.opendoor.logging.MyLog
 import eureto.opendoor.network.EwelinkApiClient
+import eureto.opendoor.network.EwelinkApiService
 import eureto.opendoor.network.EwelinkDevices
 import eureto.opendoor.network.EwelinkWebSocketManager
 import eureto.opendoor.network.model.Device
@@ -155,13 +156,23 @@ class MainActivity : AppCompatActivity() {
                         readLogMessages()
                     },
                     onLogoutClicked = {
-                        appPreferences.clearLoginData()
-                        stopLocationMonitoringService()
-                        ZoneStateManager.reset()
-                        EwelinkWebSocketManager.disconnect()
-                        val intent = Intent(this, LoginActivity::class.java)
-                        startActivity(intent)
-                        finish()
+                        lifecycleScope.launch {
+                            try {
+                                val apiService = ewelinkApiClient.createApiService()
+                                apiService.logoutUser()
+
+                            }catch(e: Exception){
+                                Log.e("MainActivity", "Błąd podczas wylogowania: ${e.message}", e)
+                            }finally {
+                                appPreferences.clearLoginData()
+                                stopLocationMonitoringService()
+                                ZoneStateManager.reset()
+                                EwelinkWebSocketManager.disconnect()
+                                startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+                                finish()
+                            }
+                        }
+
                     }
                 )
             }

@@ -8,6 +8,7 @@ import eureto.opendoor.network.model.DispatchInfo
 import eureto.opendoor.network.model.FamilyListWrapper
 import eureto.opendoor.network.model.ToggleResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -29,6 +30,9 @@ interface EwelinkApiService {
 
     @GET("dispatch/app")
     suspend fun getDispatchInfo(): DispatchInfo
+    
+    @DELETE("/v2/user/logout")
+    suspend fun logoutUser()
 
     @GET("v2/family")
     suspend fun getFamilies(): ApiResponse<FamilyListWrapper>
